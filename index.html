@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Traffic IDS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% set form_values = form_values | default({}, true) %}
+    {% set demo_values = demo_values | default({}, true) %}
+    {% set protocol_options = protocol_options | default([], true) %}
+    {% set service_options = service_options | default([], true) %}
+    {% set numerical_features = numerical_features | default([], true) %}
+
+    <main class="page">
+        <header class="hero">
+            <p class="eyebrow">Smart Traffic IDS</p>
+            <h1>AI-Powered Network Intrusion Detection</h1>
+        </header>
+
+        <section class="analysis-card">
+            <div class="card-header">
+                <div>
+                    <h2>Network Traffic Analysis</h2>
+                    <p>Enter traffic flow details and run the trained Extra Trees IDS model.</p>
+                </div>
+                <button class="demo-button" type="button" id="loadDemo">Load Demo Traffic</button>
+            </div>
+
+            <form method="post" id="trafficForm">
+                <div class="form-grid">
+                    <label>
+                        <span>Protocol</span>
+                        <select name="Protocol" required>
+                            {% for option in protocol_options %}
+                            <option value="{{ option }}" {% if form_values.get('Protocol') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Service</span>
+                        <select name="Service" required>
+                            {% for option in service_options %}
+                            <option value="{{ option }}" {% if form_values.get('Service') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    {% for feature in numerical_features %}
+                    <label>
+                        <span>{{ feature }}</span>
+                        <input
+                            type="number"
+                            name="{{ feature }}"
+                            value="{{ form_values.get(feature, 0) }}"
+                            step="any"
+                            required
+                        >
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <button class="analyze-button" type="submit">Analyze Traffic</button>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="result-card {{ result.state }}">
+            <p class="result-label">Result</p>
+            <h2>{{ result.title }}</h2>
+            <p>{{ result.message }}</p>
+
+            {% if probabilities %}
+            <div class="confidence">
+                <h3>Prediction Confidence</h3>
+                {% for item in probabilities %}
+                <div class="confidence-row">
+                    <span>{{ item.label }}</span>
+                    <div class="confidence-bar">
+                        <div style="width: {{ item.value }}%"></div>
+                    </div>
+                    <strong>{{ item.value }}%</strong>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        const demoValues = {{ demo_values | tojson }};
+
+        document.getElementById("loadDemo").addEventListener("click", () => {
+            Object.entries(demoValues).forEach(([name, value]) => {
+                const escapedName = window.CSS && CSS.escape ? CSS.escape(name) : name.replace(/["\\]/g, "\\$&");
+                const field = document.querySelector(`[name="${escapedName}"]`);
+                if (field) {
+                    field.value = value;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
